@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>КП Прибрежный парк</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0b1120; color: #f8fafc; padding: max(14px, env(safe-area-inset-top)) 14px max(34px, env(safe-area-inset-bottom)); min-height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .title { font-size: 21px; font-weight: 800; color: #f1f5f9; }
+    .updated { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+    .tools { display: flex; align-items: center; gap: 6px; }
+    .pill { background: #1e293b; border: 1px solid #2d3b52; color: #38bdf8; padding: 6px 9px; border-radius: 12px; font-size: 13px; font-weight: 700; display: none; white-space: nowrap; }
+    .icon-btn { background: #1e293b; border: 1px solid #2d3b52; color: #cbd5e1; width: 36px; height: 36px; border-radius: 12px; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .current-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: linear-gradient(145deg, #1e293b, #162032); border: 1px solid #283548; padding: 14px 16px; border-radius: 18px; }
+    .card-label { font-size: 14px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    .card-value { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+    .temp-color { color: #38bdf8; }
+    .hum-color { color: #34d399; }
+    .periods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; background: #151e2e; padding: 5px; border-radius: 14px; }
+    .btn { background: transparent; border: none; color: #94a3b8; padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4); }
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 8px 12px; border-radius: 14px; }
+    .nav-btn { background: #2d3b52; border: none; color: #f8fafc; width: 40px; height: 36px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .nav-btn:disabled { opacity: 0.25; }
+    .nav-label { font-size: 15px; font-weight: 700; color: #e2e8f0; text-align: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-card { background: #1e293b; padding: 12px 6px; border-radius: 16px; text-align: center; border: 1px solid #283548; }
+    .stat-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; line-height: 1.15; }
+    .stat-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .min-c { color: #60a5fa; }
+    .avg-c { color: #f1f5f9; }
+    .max-c { color: #fb923c; }
+    .inspector { background: #162032; border: 1px solid #334155; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; min-height: 54px; }
+    .insp-left { display: flex; flex-direction: column; }
+    .insp-hint { font-size: 11px; color: #64748b; }
+    .insp-time { font-size: 14px; color: #cbd5e1; font-weight: 600; }
+    .insp-vals { font-size: 16px; font-weight: 800; }
+    .chart-title { font-size: 15px; font-weight: 700; color: #cbd5e1; margin-bottom: -6px; padding-left: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .metric-tabs { display: flex; background: #151e2e; padding: 3px; border-radius: 10px; gap: 3px; }
+    .m-tab { background: transparent; border: none; color: #94a3b8; font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+    .m-tab.active { background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
+    .m-tab.active.hum { color: #34d399; }
+    .m-tab.active.press { color: #c084fc; }
+    .chart-box { background: #1e293b; border: 1px solid #283548; border-radius: 18px; padding: 12px 8px 8px 4px; position: relative; height: 245px; touch-action: pan-y; }
+    .env-card { background: #1e293b; border: 1px solid #283548; border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 5px; }
+    .env-lbl { font-size: 13px; color: #94a3b8; font-weight: 600; }
+    .env-val { font-size: 19px; font-weight: 800; color: #f1f5f9; }
+    .model-tag { font-size: 12px; color: #94a3b8; font-weight: 500; }
+    .forecast-box { background: #1e293b; border: 1px solid #283548; border-radius: 18px; padding: 4px 12px; display: flex; flex-direction: column; }
+    .fc-item { border-bottom: 1px solid #283548; }
+    .fc-item:last-child { border-bottom: none; }
+    .fc-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 6px; cursor: pointer; }
+    .fc-left { width: 84px; flex-shrink: 0; }
+    .fc-day { font-size: 16px; font-weight: 700; color: #f1f5f9; line-height: 1.2; }
+    .fc-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .fc-icon { font-size: 25px; width: 32px; text-align: center; flex-shrink: 0; }
+    .fc-mid { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; }
+    .fc-wind { font-size: 13px; color: #cbd5e1; white-space: nowrap; margin-top: 3px; }
+    .fc-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 86px; flex-shrink: 0; }
+    .badge-snow { background: #e2e8f0; color: #0f172a; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+    .badge-rain { background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+    .badge-none { background: #151e2e; color: #64748b; border: 1px solid #283548; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+    .hourly-strip { display: none; overflow-x: auto; gap: 8px; padding: 6px 2px 12px; scrollbar-width: none; }
+    .hourly-strip.open { display: flex; }
+    .hr-card { background: #151e2e; border: 1px solid #283548; border-radius: 12px; padding: 8px 10px; min-width: 68px; text-align: center; flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; }
+    .hr-time { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .hr-ico { font-size: 18px; }
+    .hr-t { font-size: 15px; font-weight: 800; color: #f1f5f9; }
+    .hr-p { font-size: 10px; color: #38bdf8; font-weight: 700; min-height: 13px; }
+    .info-card { background: #1e293b; border: 1px solid #283548; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .sky-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+    .astro-pill { background: #151e2e; border: 1px solid #2d3b52; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #e2e8f0; line-height: 1.4; }
+    .bird-feat { display: flex; gap: 12px; align-items: center; background: #151e2e; border: 1px solid #283548; padding: 10px; border-radius: 14px; }
+    .bird-img { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #0f172a; }
+    .bird-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #38bdf8; margin-bottom: 2px; }
+    .bird-name { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .bird-desc { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .bird-list { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+    .install-box { background: #151e2e; border: 1px dashed #334155; border-radius: 16px; padding: 14px; font-size: 13px; color: #94a3b8; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div><div class="title">КП Прибрежный парк</div><div class="updated" id="lastUpd">Загрузка...</div></div>
+    <div class="tools">
+      <div class="pill" id="powerPill" style="display:flex;align-items:center;gap:5px;color:#34d399;border-color:rgba(52,211,153,0.35);"><span id="powerDot" style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span><span>220 В</span></div>
+      <div class="pill" id="batVal">🔋 --%</div>
+      <button class="icon-btn" onclick="shareApp()">📤</button>
+      <button class="icon-btn" onclick="init()">↻</button>
+    </div>
+  </div>
+  <div id="powerAlert" style="display:none;background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fca5a5;padding:11px 14px;border-radius:14px;font-size:14px;font-weight:600;line-height:1.4;"></div>
+  <div class="current-grid">
+    <div class="card"><div class="card-label">Температура</div><div class="card-value temp-color" id="curTemp">--°</div></div>
+    <div class="card"><div class="card-label">Влажность</div><div class="card-value hum-color" id="curHum">--%</div></div>
+  </div>
+  <div class="periods">
+    <button class="btn active" onclick="setPeriod('day', this)">День</button>
+    <button class="btn" onclick="setPeriod('3days', this)">3 дня</button>
+    <button class="btn" onclick="setPeriod('week', this)">Неделя</button>
+    <button class="btn" onclick="setPeriod('month', this)">Месяц</button>
+    <button class="btn" onclick="setPeriod('year', this)">Год</button>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="shiftWindow(-1)">◀</button>
+    <div class="nav-label" id="rangeLabel">Сегодня</div>
+    <button class="nav-btn" id="nextBtn" onclick="shiftWindow(1)" disabled>▶</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-title">Минимум</div><div class="stat-val min-c" id="statMin">--°</div><div class="stat-sub" id="statMinTime">--</div></div>
+    <div class="stat-card"><div class="stat-title">Средняя</div><div class="stat-val avg-c" id="statAvg">--°</div><div class="stat-sub" id="statCount">-- зам.</div></div>
+    <div class="stat-card"><div class="stat-title">Максимум</div><div class="stat-val max-c" id="statMax">--°</div><div class="stat-sub" id="statMaxTime">--</div></div>
+  </div>
+  <div class="inspector">
+    <div class="insp-left"><span class="insp-hint">Выбранная точка на графике</span><span class="insp-time" id="inspTime">--</span></div>
+    <div class="insp-vals" id="inspVals"></div>
+  </div>
+  <div class="chart-title">
+    <span>График</span>
+         <div class="metric-tabs">
+      <button class="m-tab active" onclick="setChartMetric('temp', this)">Температура</button>
+      <button class="m-tab press" onclick="setChartMetric('press', this)">Давление</button>
+      <button class="m-tab" style="color:#facc15;" onclick="setChartMetric('light', this)">Свет</button>
+    </div>
+  </div>
+  <div class="chart-box"><canvas id="mainChart"></canvas></div>
+  <div class="env-card" id="groundBox">Загрузка данных покрова...</div>
+  <div class="env-card" id="airBox">Загрузка качества воздуха...</div>
+  <div class="env-card" id="pressBox">Загрузка атмосферного давления...</div>
+  <div class="chart-title"><span>Погода: факт и прогноз</span><span class="model-tag">почасовой прогноз по нажатию</span></div>
+  <div class="forecast-box" id="forecastBox">Загрузка прогноза...</div>
+  <div class="chart-title"><span>Небо сегодня и астро-события</span></div>
+  <div class="info-card" id="skyBox">Расчёт фазы Луны и неба...</div>
+  <div class="chart-title"><span>Птицы рядом</span><span class="model-tag">радиус 15 км · iNaturalist</span></div>
+  <div class="info-card" id="birdsBox">Загрузка...</div>
+  <div class="chart-title"><span>Рыбалка у КП</span><span class="model-tag">водохранилище</span></div>
+  <div class="info-card" id="fishBox">Анализ клёва...</div>
+    <div class="chart-title"><span>Грибы и ягоды</span><span class="model-tag">участок и лес рядом</span></div>
+  <div class="info-card" id="foragingBox">Анализ сезона...</div>
+  <div class="chart-title"><span>Чем заняться на участке</span><span class="model-tag">погода и агрокалендарь</span></div>
+  <div class="info-card" id="gardenBox">Загрузка рекомендаций...</div>
+  <div class="install-box">
+    <b style="color:#f1f5f9;">📲 Как установить на телефон как приложение:</b><br>
+    • <b>Если открыли из чата (Telegram / WhatsApp):</b> сначала нажмите три точки в углу → «Открыть в браузере».<br>
+    • <b>Android (Chrome):</b> три точки справа вверху → «Добавить на главный экран» → выбрать <b>«Установить»</b>.<br>
+    • <b>Samsung Internet:</b> меню (≡) справа внизу → «Добавить страницу на» → <b>«Главный экран»</b>.<br>
+    • <b>iPhone (Safari):</b> кнопка «Поделиться» (квадрат со стрелкой внизу) → <b>«На экран „Домой“»</b>.
+  </div>
+  <script>
+    let allData = new Array(), forecastPoints = new Array(), mainChart = null, currentMode = 'day', offsetSteps = 0, chartMetric = 'temp';
+
+    function loadChartLib() {
+      return new Promise((resolve) => {
+        if (window.Chart) return resolve();
+        const s = document.createElement('script');
+        s.src = ['https:', '', 'cdn.jsdelivr.net', 'npm', 'chart.js'].join('/');
+        s.onload = resolve; s.onerror = resolve;
+        document.head.appendChild(s);
+      });
+    }
+
+    function shareApp() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      if (navigator.share) { navigator.share({ title: 'КП Прибрежный парк', url: cleanUrl }); }
+      else { navigator.clipboard.writeText(cleanUrl); alert('Ссылка для соседей скопирована!'); }
+    }
+
+    function fmtRuDateTime(isoStr, withTime = true) {
+      if (!isoStr) return '--';
+      const [dPart, tPart] = isoStr.split(' ');
+      const [y, m, d] = dPart.split('-');
+      const shortDate = d + '.' + m + '.' + y.slice(2);
+      return (withTime && tPart) ? shortDate + ' ' + tPart : shortDate;
+    }
+
+    function fmtDateObj(dt) {
+      const d = String(dt.getDate()).padStart(2, '0');
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const y = String(dt.getFullYear()).slice(2);
+      return d + '.' + m + '.' + y;
+    }
+
+    function fmtTemp(v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '°'; }
+    function fmtRound(v) { const r = Math.round(v); return (r > 0 ? '+' : '') + r + '°'; }
+
+    async function init() {
+      document.getElementById('lastUpd').textContent = 'Обновление...';
+      loadForecast();
+      loadAirQuality();
+      loadBirds();
+      renderGardenTips(null);
+      await loadChartLib();
+      const res = await fetch('data.json?v=' + Date.now());
+      allData = await res.json();
+      if (!allData.length) return;
+      const last = allData.at(-1);
+      const prev = allData.length > 1 ? allData.at(-2) : last;
+      document.getElementById('curTemp').textContent = fmtTemp(last.temp) + 'C';
+      document.getElementById('curHum').textContent = last.hum + '%';
+
+      if (window.location.search.includes('admin=1')) {
+        const bEl = document.getElementById('batVal');
+        bEl.style.display = 'block';
+        bEl.textContent = '🔋 ' + last.bat + '%';
+      }
+
+      const pPill = document.getElementById('powerPill');
+      const pDot = document.getElementById('powerDot');
+      const pAlert = document.getElementById('powerAlert');
+
+      if (last.power === false && prev.power === false) {
+        pPill.style.color = '#f87171';
+        pPill.style.borderColor = 'rgba(248, 113, 113, 0.45)';
+        pDot.style.background = '#ef4444';
+        let offWindow = '';
+        for (let i = allData.length - 1; i >= 0; i--) {
+          if (allData.at(i).power === true) {
+            const tOn = allData.at(i).t.slice(11, 16);
+            const nextRec = allData.at(i + 1) || last;
+            offWindow = ' (примерно с ' + tOn + ' до ' + nextRec.t.slice(11, 16) + ', ' + fmtRuDateTime(nextRec.t, false) + ')';
+            break;
+          }
+        }
+        pAlert.style.display = 'block';
+        pAlert.textContent = '🔴 В КП отключено электричество' + offWindow;
+      } else {
+        pPill.style.color = '#34d399';
+        pPill.style.borderColor = 'rgba(52, 211, 153, 0.35)';
+        pDot.style.background = '#34d399';
+        pAlert.style.display = 'none';
+      }
+
+      document.getElementById('lastUpd').textContent = 'Замер от ' + fmtRuDateTime(last.t, true);
+      showInspector(last);
+      renderAll();
+    }
+
+    function showInspector(p) {
+      const fTag = p.isForecast ? ' (прогноз)' : '';
+      document.getElementById('inspTime').textContent = fmtRuDateTime(p.t, true) + fTag;
+      const pStr = p.press ? ' &nbsp;|&nbsp; <span style="color:#c084fc">' + p.press + ' мм</span>' : '';
+      document.getElementById('inspVals').innerHTML = '<span style="color:#38bdf8">' + fmtTemp(p.temp) + 'C</span> &nbsp;|&nbsp; <span style="color:#34d399">' + p.hum + '%</span>' + pStr;
+    }
+
+    function setChartMetric(metric, btn) {
+      chartMetric = metric;
+      document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function setPeriod(mode, btn) {
+      currentMode = mode; offsetSteps = 0;
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function shiftWindow(dir) { offsetSteps = Math.max(0, offsetSteps - dir); renderAll(); }
+
+    function getCalendarRange(mode, stepBack) {
+      const base = new Date(allData.at(-1).t.replace(' ', 'T'));
+      let start, end, label;
+      if (mode === 'day') {
+        start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - stepBack, 0, 0, 0);
+        end = new Date(base.getFullYear(), base.getMonth(), base.getDate() - stepBack, 23, 59, 59);
+        label = stepBack === 0 ? 'Сегодня (' + fmtDateObj(start) + ')' : (stepBack === 1 ? 'Вчера (' + fmtDateObj(start) + ')' : fmtDateObj(start));
+      } else if (mode === '3days') {
+        end = new Date(base.getFullYear(), base.getMonth(), base.getDate() - stepBack * 3, 23, 59, 59);
+        start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 2, 0, 0, 0);
+        label = fmtDateObj(start) + ' — ' + fmtDateObj(end);
+      } else if (mode === 'week') {
+        const dow = (base.getDay() + 6) % 7;
+        start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - dow - stepBack * 7, 0, 0, 0);
+        end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59);
+        label = 'Пн ' + fmtDateObj(start) + ' — Вс ' + fmtDateObj(end);
+      } else if (mode === 'month') {
+        start = new Date(base.getFullYear(), base.getMonth() - stepBack, 1, 0, 0, 0);
+        end = new Date(base.getFullYear(), base.getMonth() - stepBack + 1, 0, 23, 59, 59);
+        const mNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Окт', 'Ноя', 'Дек'];
+        label = mNames.at(start.getMonth()) + ' ' + start.getFullYear();
+      } else {
+        const y = base.getFullYear() - stepBack;
+        start = new Date(y, 0, 1, 0, 0, 0);
+        end = new Date(y, 11, 31, 23, 59, 59);
+        label = y + ' год';
+      }
+      return { startMs: start.getTime(), endMs: end.getTime(), label: label };
+    }
+
+    function renderAll() {
+      if (!allData.length) return;
+      const range = getCalendarRange(currentMode, offsetSteps);
+      document.getElementById('nextBtn').disabled = (offsetSteps === 0);
+      document.getElementById('rangeLabel').textContent = range.label;
+
+      const isPress = (chartMetric === 'press');
+      const isTemp = (chartMetric === 'temp');
+      const isLight = (chartMetric === 'light');
+
+      const sourceList = isLight ? forecastPoints : allData;
+      const filtered = sourceList.filter(d => {
+        const ts = new Date(d.t.replace(' ', 'T')).getTime();
+        if (ts < range.startMs || ts > range.endMs) return false;
+        if (isPress && !d.press) return false;
+        if (isLight && (d.light === null || d.light === undefined || d.isForecast)) return false;
+        return true;
+      });
+
+      const getVal = (p) => isTemp ? p.temp : (isPress ? p.press : (isLight ? p.light : p.hum));
+      const fmtVal = (v) => isTemp ? fmtTemp(v) : (isPress ? Math.round(v) + ' мм' : (isLight ? Math.round(v) + ' Вт' : Math.round(v) + '%'));
+
+      if (!filtered.length) {
+        ['statMin', 'statAvg', 'statMax'].forEach(id => document.getElementById(id).textContent = '--');
+        document.getElementById('statMinTime').textContent = 'нет данных';
+        document.getElementById('statMaxTime').textContent = 'нет данных';
+        document.getElementById('statCount').textContent = '0 зам.';
+      } else {
+        // Для света среднее считаем по светлым часам (> 10 Вт/м²), чтобы ночь не портила картину
+        const statPool = isLight ? (filtered.filter(p => p.light > 10).length ? filtered.filter(p => p.light > 10) : filtered) : filtered;
+        let minObj = statPool.at(0), maxObj = filtered.at(0), sum = 0;
+        for (const p of statPool) {
+          const v = getVal(p);
+          if (v < getVal(minObj)) minObj = p;
+          sum += v;
+        }
+        for (const p of filtered) {
+          if (getVal(p) > getVal(maxObj)) maxObj = p;
+        }
+        document.getElementById('statMin').textContent = fmtVal(getVal(minObj));
+        document.getElementById('statMinTime').textContent = currentMode === 'day' ? minObj.t.slice(11, 16) : fmtRuDateTime(minObj.t, true);
+        document.getElementById('statAvg').textContent = fmtVal(sum / statPool.length);
+        document.getElementById('statCount').textContent = isLight ? 'ср. за день' : (filtered.length + ' зам.');
+        document.getElementById('statMax').textContent = fmtVal(getVal(maxObj));
+        document.getElementById('statMaxTime').textContent = currentMode === 'day' ? maxObj.t.slice(11, 16) : fmtRuDateTime(maxObj.t, true);
+      }
+
+      const totalMs = range.endMs - range.startMs;
+      let slotsCount = 48;
+      if (currentMode === '3days') slotsCount = 72;
+      else if (currentMode === 'week') slotsCount = 84;
+      else if (currentMode === 'month') slotsCount = 120;
+      else if (currentMode === 'year') slotsCount = 365;
+
+      const stepMs = totalMs / slotsCount;
+      const slotPoints = new Array(slotsCount).fill(null);
+
+      for (const p of filtered) {
+        const ts = new Date(p.t.replace(' ', 'T')).getTime();
+        const idx = Math.min(slotsCount - 1, Math.max(0, Math.floor((ts - range.startMs) / stepMs)));
+        slotPoints[idx] = p;
+      }
+
+      if (forecastPoints.length) {
+        const lastActualTs = new Date(allData.at(-1).t.replace(' ', 'T')).getTime();
+        for (const fp of forecastPoints) {
+          const ts = new Date(fp.t.replace(' ', 'T')).getTime();
+          if (ts >= range.startMs && ts <= range.endMs) {
+            if (isPress && !fp.press) continue;
+            if (isLight && (fp.light === null || fp.light === undefined)) continue;
+            if (ts > lastActualTs || isPress || isLight) {
+              const idx = Math.min(slotsCount - 1, Math.max(0, Math.floor((ts - range.startMs) / stepMs)));
+              if (!slotPoints[idx]) slotPoints[idx] = fp;
+            }
+          }
+        }
+      }
+
+      const values = slotPoints.map(p => p ? getVal(p) : null);
+      const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const monthShort = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+
+      const labels = slotPoints.map((_, idx) => {
+        const dt = new Date(range.startMs + idx * stepMs);
+        if (currentMode === 'day') return String(dt.getHours()).padStart(2, '0') + ':00';
+        if (currentMode === 'week') return dayNames.at(dt.getDay()) + ' ' + String(dt.getDate()).padStart(2, '0');
+        if (currentMode === 'year') return monthShort.at(dt.getMonth());
+        return String(dt.getDate()).padStart(2, '0') + '.' + String(dt.getMonth() + 1).padStart(2, '0');
+      });
+
+      const baseColor = isTemp ? '#38bdf8' : (isPress ? '#c084fc' : (isLight ? '#facc15' : '#34d399'));
+      const baseFill = isTemp ? 'rgba(56, 189, 248, 0.15)' : (isPress ? 'rgba(192, 132, 252, 0.12)' : (isLight ? 'rgba(250, 204, 21, 0.16)' : 'rgba(52, 211, 153, 0.15)'));
+
+      const isDangerPress = (v) => (v !== null && (v < 742 || v > 756));
+      const getLightColor = (v) => v > 550 ? '#fb923c' : (v >= 150 ? '#facc15' : '#64748b');
+      const getForecastColor = (pt) => pt?.fColor || '#facc15';
+
+      const pointColors = slotPoints.map((pt, idx) => {
+        const v = values.at(idx);
+        if (isPress && isDangerPress(v)) return '#ef4444';
+        if (isLight && v !== null) return getLightColor(v);
+        if (pt?.isForecast) return getForecastColor(pt);
+        return baseColor;
+      });
+
+      const isForecastSeg = (ctx) => Boolean(slotPoints.at(ctx.p0DataIndex)?.isForecast || slotPoints.at(ctx.p1DataIndex)?.isForecast);
+
+      const datasets = [{
+        data: values, borderColor: baseColor, backgroundColor: baseFill,
+        borderWidth: 2.5, spanGaps: true,
+        pointBackgroundColor: pointColors, pointBorderColor: pointColors,
+        pointRadius: (isPress || isLight) ? (currentMode === 'day' ? 3 : 1.5) : (currentMode === 'day' ? 2.5 : 0),
+        pointHoverRadius: 5, fill: !isPress, tension: 0.25,
+        segment: {
+          borderDash: ctx => isForecastSeg(ctx) ? [5, 5] : undefined,
+          borderColor: ctx => {
+            if (isPress && (isDangerPress(ctx.p0.parsed.y) || isDangerPress(ctx.p1.parsed.y))) return '#ef4444';
+            if (isLight) return getLightColor(Math.max(ctx.p0.parsed.y, ctx.p1.parsed.y));
+            if (isForecastSeg(ctx)) return getForecastColor(slotPoints.at(ctx.p1DataIndex) || slotPoints.at(ctx.p0DataIndex));
+            return baseColor;
+          }
+        }
+      }];
+
+      if (isPress) {
+        datasets.push(
+          { data: new Array(slotsCount).fill(756), borderColor: 'rgba(239, 68, 68, 0.45)', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, fill: false },
+          { data: new Array(slotsCount).fill(742), borderColor: 'rgba(239, 68, 68, 0.45)', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, fill: false }
+        );
+      } else if (isLight) {
+        datasets.push(
+          { data: new Array(slotsCount).fill(550), borderColor: 'rgba(251, 146, 60, 0.5)', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, fill: false },
+          { data: new Array(slotsCount).fill(150), borderColor: 'rgba(250, 204, 21, 0.4)', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, fill: false }
+        );
+      }
+
+      let splitIdx = -1;
+      for (let i = slotPoints.length - 1; i >= 0; i--) {
+        if (slotPoints.at(i) && !slotPoints.at(i).isForecast) { splitIdx = i; break; }
+      }
+
+      const nowDividerPlugin = {
+        id: 'nowDivider',
+        afterDatasetsDraw(chart) {
+          if (splitIdx < 0 || splitIdx >= slotPoints.length - 1) return;
+          const meta = chart.getDatasetMeta(0);
+          const pt = meta.data[splitIdx];
+          if (!pt) return;
+          const { ctx: c, chartArea: { top, bottom, right } } = chart;
+          c.save();
+          c.beginPath();
+          c.setLineDash([4, 4]);
+          c.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          c.lineWidth = 1.5;
+          c.moveTo(pt.x, top);
+          c.lineTo(pt.x, bottom);
+          c.stroke();
+          if (right - pt.x > 55) {
+            c.fillStyle = '#94a3b8';
+            c.font = '600 11px -apple-system, sans-serif';
+            c.textAlign = 'left';
+            c.fillText('Прогноз →', pt.x + 6, top + 13);
+          }
+          c.restore();
+        }
+      };
+
+      const ctx = document.getElementById('mainChart').getContext('2d');
+      if (mainChart) mainChart.destroy();
+      mainChart = new Chart(ctx, {
+        type: 'line',
+        plugins: [nowDividerPlugin],
+        data: { labels: labels, datasets: datasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external: (c) => {
+                if (c.tooltip.dataPoints && c.tooltip.dataPoints.length) {
+                  const pt = slotPoints.at(c.tooltip.dataPoints.at(0).dataIndex);
+                  if (pt) showInspector(pt);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: '#94a3b8', font: { size: 11 }, autoSkip: false, maxRotation: 0,
+                callback: function(val, idx) {
+                  const lbl = this.getLabelForValue(val);
+                  if (idx > 0 && lbl === this.getLabelForValue(idx - 1)) return '';
+                  if (currentMode === 'day') { const hr = parseInt(lbl.slice(0, 2), 10); return (hr % 4 === 0) ? lbl : ''; }
+                  if (currentMode === '3days' || currentMode === 'week' || currentMode === 'year') return lbl;
+                  const dayNum = parseInt(lbl.slice(0, 2), 10);
+                  return (dayNum % 5 === 1 && dayNum <= 26) ? lbl : '';
+                }
+              },
+              grid: { color: '#1e293b' }
+            },
+            y: { ticks: { color: '#cbd5e1', font: { size: 12 } }, grid: { color: '#283548' } }
+          }
+        }
+      });
+    }
+    async function loadAirQuality() {
+      const host = 'air-quality-api' + '.' + 'open-meteo.com';
+      const url = 'https://' + host + '/v1/air-quality?latitude=55.145692&longitude=38.504903&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide';
+      const box = document.getElementById('airBox');
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const c = data.current;
+        const aqi = Math.round(c.european_aqi || 0);
+
+        let level = 'Отличный воздух', dotColor = '#34d399', barPct = 15;
+        if (aqi > 80) { level = 'Очень плохой'; dotColor = '#ef4444'; barPct = 92; }
+        else if (aqi > 60) { level = 'Плохой'; dotColor = '#fb923c'; barPct = 75; }
+        else if (aqi > 40) { level = 'Умеренный'; dotColor = '#facc15'; barPct = 55; }
+        else if (aqi > 20) { level = 'Хороший'; dotColor = '#a3e635'; barPct = 33; }
+
+        const pols = [
+          { name: 'мелкодисперсная пыль (PM2.5)', ratio: (c.pm2_5 || 0) / 25 },
+          { name: 'взвешенные частицы (PM10)', ratio: (c.pm10 || 0) / 50 },
+          { name: 'диоксид азота (NO₂)', ratio: (c.nitrogen_dioxide || 0) / 200 },
+          { name: 'приземный озон (O₃)', ratio: (c.ozone || 0) / 100 },
+          { name: 'диоксид серы (SO₂)', ratio: (c.sulphur_dioxide || 0) / 350 },
+          { name: 'угарный газ (CO)', ratio: (c.carbon_monoxide || 0) / 10000 }
+        ];
+        pols.sort((a, b) => b.ratio - a.ratio);
+
+        box.innerHTML = '';
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;';
+        const lbl = document.createElement('div'); lbl.className = 'env-lbl'; lbl.textContent = 'Качество воздуха';
+        const idx = document.createElement('div'); idx.style.cssText = 'font-size:13px;font-weight:700;color:' + dotColor + ';';
+        idx.textContent = 'Индекс AQI: ' + aqi;
+        top.append(lbl, idx);
+
+        const val = document.createElement('div'); val.className = 'env-val';
+        val.style.cssText = 'display:flex;align-items:center;gap:8px;';
+        const dot = document.createElement('span');
+        dot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:' + dotColor + ';display:inline-block;flex-shrink:0;';
+        val.append(dot, document.createTextNode(level));
+
+        const track = document.createElement('div');
+        track.style.cssText = 'position:relative;width:100%;height:6px;background:linear-gradient(90deg,#34d399 0%,#a3e635 25%,#facc15 50%,#fb923c 75%,#ef4444 100%);border-radius:99px;margin:8px 0;';
+        const thumb = document.createElement('div');
+        thumb.style.cssText = 'position:absolute;top:50%;left:' + barPct + '%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#ffffff;border:2.5px solid #0b1120;box-shadow:0 0 6px rgba(0,0,0,0.6);';
+        track.append(thumb);
+
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:13px;color:#cbd5e1;';
+        sub.textContent = 'Главный загрязнитель: ' + pols.at(0).name;
+
+        box.append(top, val, track, sub);
+      } catch (e) {
+        box.textContent = 'Нет данных о качестве воздуха';
+      }
+    }
+
+    function wmoEmoji(c, tMax) {
+      if (c === 0) return '☀️';
+      if (c <= 2) return '🌤️';
+      if (c === 3) return '☁️';
+      if (c <= 48) return '🌫️';
+      if (c >= 71 && c <= 86) return tMax >= 1.5 ? '🌧️' : '❄️';
+      if (c <= 67 || (c >= 80 && c <= 82)) return '🌧️';
+      return '⛈️';
+    }
+
+    function windDirText(deg) {
+      const dirs = ['↓ С', '↙ СВ', '← В', '↖ ЮВ', '↑ Ю', '↗ ЮЗ', '→ З', '↘ СЗ'];
+      return dirs.at(Math.round(((deg % 360) / 45)) % 8);
+    }
+
+    function getMoonAndAstro(sunrise, sunset, nightClouds) {
+      const now = new Date();
+      const synodic = 29.53058867;
+      const knownNew = new Date('2026-01-18T19:52:00Z').getTime();
+      const phase = (((now.getTime() - knownNew) / 86400000) % synodic + synodic) % synodic;
+      const illum = Math.round((1 - Math.cos(2 * Math.PI * phase / synodic)) / 2 * 100);
+      const fullNames = ['Волчья Луна', 'Снежная Луна', 'Луна Червя', 'Розовая Луна', 'Цветочная Луна', 'Клубничная Луна', 'Оленья Луна', 'Осетровая Луна', 'Урожайная Луна', 'Охотничья Луна', 'Бобровая Луна', 'Холодная Луна'];
+      let icon = '🌒', label = 'Растущая Луна';
+      if (phase < 1.2 || phase > 28.3) { icon = '🌑'; label = 'Новолуние (идеально для звёзд)'; }
+      else if (phase < 6.8) { icon = '🌒'; label = 'Растущий серп'; }
+      else if (phase < 8.2) { icon = '🌓'; label = 'Первая четверть'; }
+      else if (phase < 13.5) { icon = '🌔'; label = 'Растущая Луна'; }
+      else if (phase <= 16.0) { icon = '🌕'; label = 'Полнолуние · ' + fullNames.at(now.getMonth()); }
+      else if (phase < 21.5) { icon = '🌖'; label = 'Убывающая Луна'; }
+      else if (phase < 23.0) { icon = '🌗'; label = 'Последняя четверть'; }
+      else { icon = '🌘'; label = 'Старая Луна'; }
+
+      const events = [
+        { m: 1, d: 3, name: 'Пик звездопада Квадрантиды (до 110 метеоров/ч)' },
+        { m: 3, d: 20, name: 'Весеннее равноденствие (день равен ночи)' },
+        { m: 4, d: 22, name: 'Звездопад Лириды' },
+        { m: 6, d: 21, name: 'Летнее солнцестояние (самый длинный день)' },
+        { m: 8, d: 12, name: 'Пик звездопада Персеиды (до 100 метеоров/ч)' },
+        { m: 9, d: 22, name: 'Осеннее равноденствие' },
+        { m: 10, d: 21, name: 'Звездопад Ориониды' },
+        { m: 11, d: 17, name: 'Звездопад Леониды' },
+        { m: 12, d: 14, name: 'Пик звездопада Геминиды (до 120 метеоров/ч)' },
+        { m: 12, d: 21, name: 'Зимнее солнцестояние (самая длинная ночь)' }
+      ];
+      const y = now.getFullYear();
+      let nextEv = events.at(0), minDiff = 999;
+      for (const ev of events) {
+        let dt = new Date(y, ev.m - 1, ev.d, 22, 0);
+        if (dt.getTime() < now.getTime() - 86400000) dt = new Date(y + 1, ev.m - 1, ev.d, 22, 0);
+        const diff = Math.round((dt.getTime() - now.getTime()) / 86400000);
+        if (diff < minDiff) { minDiff = diff; nextEv = ev; }
+      }
+      const whenStr = minDiff <= 0 ? 'Сегодня' : (minDiff === 1 ? 'Завтра' : 'Через ' + minDiff + ' дн.');
+      const sr = sunrise ? sunrise.slice(11, 16) : '--:--';
+      const ss = sunset ? sunset.slice(11, 16) : '--:--';
+      const cloudNote = nightClouds <= 30 ? 'небо ясное, звёзды видны' : (nightClouds <= 70 ? 'переменная облачность' : 'плотные облака');
+
+      const sky = document.getElementById('skyBox');
+      sky.innerHTML = '';
+      const r1 = document.createElement('div'); r1.className = 'sky-row';
+      r1.textContent = '🌅 Восход ' + sr + ' · Закат ' + ss + ' (ночью: ' + cloudNote + ')';
+      const r2 = document.createElement('div'); r2.className = 'sky-row';
+      r2.textContent = icon + ' ' + label + ' — ' + illum + '%';
+      const r3 = document.createElement('div'); r3.className = 'astro-pill';
+      r3.textContent = '✨ ' + whenStr + ': ' + nextEv.name;
+      sky.append(r1, r2, r3);
+    }
+
+    function calcDailyConfidence(ensData) {
+      if (!ensData || !ensData.hourly || !ensData.hourly.time) return new Array();
+      const memberKeys = Object.keys(ensData.hourly).filter(k => k.startsWith('temperature_2m_member'));
+      if (memberKeys.length < 5) return new Array();
+      const dayStds = {};
+      for (let h = 0; h < ensData.hourly.time.length; h++) {
+        const day = ensData.hourly.time.at(h).slice(0, 10);
+        const vals = new Array();
+        for (const k of memberKeys) { const v = ensData.hourly[k].at(h); if (v !== null && v !== undefined) vals.push(v); }
+        if (vals.length > 2) {
+          const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const std = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length);
+          if (!dayStds[day]) dayStds[day] = new Array();
+          dayStds[day].push(std);
+        }
+      }
+      return Object.keys(dayStds).sort().map(day => {
+        const arr = dayStds[day];
+        return Math.max(40, Math.min(98, Math.round(100 - (arr.reduce((a, b) => a + b, 0) / arr.length) * 11)));
+      });
+    }
+
+    async function loadForecast() {
+      const host = 'api' + '.' + 'open-meteo.com';
+      const ensHost = 'ensemble-api' + '.' + 'open-meteo.com';
+      const q = '?latitude=55.145692&longitude=38.504903&timezone=Europe%2FMoscow&past_days=7&forecast_days=10';
+      const urlMain = 'https://' + host + '/v1/forecast' + q + '&models=ecmwf_ifs&daily=weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset&hourly=snow_depth,soil_moisture_0_to_7cm,soil_temperature_0_to_7cm,cloud_cover,surface_pressure&wind_speed_unit=kmh';
+      const urlHr = 'https://' + host + '/v1/forecast?latitude=55.145692&longitude=38.504903&timezone=Europe%2FMoscow&past_days=7&forecast_days=10&hourly=temperature_2m,relative_humidity_2m,surface_pressure,shortwave_radiation,weather_code,precipitation,snowfall&wind_speed_unit=kmh';
+      const urlEns = 'https://' + ensHost + '/v1/ensemble?latitude=55.145692&longitude=38.504903&timezone=Europe%2FMoscow&forecast_days=10&models=ecmwf_ifs025&hourly=temperature_2m';
+
+      try {
+        const [resMain, resHr, resEns] = await Promise.all([fetch(urlMain), fetch(urlHr).catch(() => null), fetch(urlEns).catch(() => null)]);
+        const data = await resMain.json();
+        const hrData = resHr && resHr.ok ? await resHr.json() : null;
+        const ensData = resEns && resEns.ok ? await resEns.json() : null;
+        const confList = calcDailyConfidence(ensData);
+        const d = data.daily;
+
+        const todayStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Moscow' });
+        const futureDates = d.time.filter(dayIso => dayIso >= todayStr);
+
+        const hourlyByDay = {};
+        forecastPoints = new Array();
+        if (hrData && hrData.hourly && hrData.hourly.time) {
+          for (let h = 0; h < hrData.hourly.time.length; h++) {
+            const iso = hrData.hourly.time.at(h);
+            const dayKey = iso.slice(0, 10);
+            if (!hourlyByDay[dayKey]) hourlyByDay[dayKey] = new Array();
+            hourlyByDay[dayKey].push({
+              time: iso.slice(11, 16), t: hrData.hourly.temperature_2m.at(h),
+              code: hrData.hourly.weather_code.at(h), rain: hrData.hourly.precipitation.at(h) || 0, snow: hrData.hourly.snowfall.at(h) || 0
+            });
+            const fIdx = futureDates.indexOf(dayKey);
+            const pct = (fIdx >= 0 && confList.at(fIdx) !== undefined) ? confList.at(fIdx) : 85;
+            const fColor = pct >= 85 ? '#34d399' : (pct >= 70 ? '#facc15' : '#fb923c');
+                        const sp = hrData.hourly.surface_pressure ? hrData.hourly.surface_pressure.at(h) : null;
+            const sw = hrData.hourly.shortwave_radiation ? hrData.hourly.shortwave_radiation.at(h) : null;
+            const lastRecT = allData.length ? allData.at(-1).t : (todayStr + ' 00:00');
+            forecastPoints.push({
+              t: iso.replace('T', ' '),
+              temp: hrData.hourly.temperature_2m.at(h),
+              hum: hrData.hourly.relative_humidity_2m ? Math.round(hrData.hourly.relative_humidity_2m.at(h)) : null,
+              press: sp ? Math.round(sp * 0.750062) : null,
+              light: sw !== null ? Math.round(sw) : null,
+              isForecast: iso.replace('T', ' ') > lastRecT,
+              fColor: fColor
+            });
+          }
+        }
+                let pastSunSum = 0, pastSunHrs = 0;
+        for (let k = 0; k < Math.min(168, forecastPoints.length); k++) {
+          const lVal = forecastPoints.at(k).light;
+          if (lVal !== null && lVal > 15) { pastSunSum += lVal; pastSunHrs++; }
+        }
+        const pastAvgLight7d = pastSunHrs > 0 ? Math.round(pastSunSum / pastSunHrs) : 0;
+        renderGardenTips(data, pastAvgLight7d);
+        if (allData.length) renderAll();
+
+        if (data.hourly && data.hourly.time) {
+          const nowHourIso = todayStr + 'T' + new Date().toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit' }) + ':00';
+          let hIdx = data.hourly.time.indexOf(nowHourIso);
+          if (hIdx === -1) hIdx = 168;
+          const snowCm = Math.round((data.hourly.snow_depth.at(hIdx) || 0) * 100);
+          const soilMoist = Math.round((data.hourly.soil_moisture_0_to_7cm.at(hIdx) || 0) * 100);
+          const soilTemp = data.hourly.soil_temperature_0_to_7cm.at(hIdx);
+          const gBox = document.getElementById('groundBox');
+          gBox.innerHTML = '';
+          const gLbl = document.createElement('div'); gLbl.className = 'env-lbl';
+          const gVal = document.createElement('div'); gVal.className = 'env-val';
+          if (snowCm >= 1) {
+            gLbl.textContent = 'Снежный покров (расчёт для КП)';
+            gVal.style.color = '#38bdf8';
+            gVal.textContent = '❄️ Высота сугробов: ~' + snowCm + ' см';
+          } else {
+            const stStr = soilTemp !== undefined ? (soilTemp > 0 ? '+' : '') + soilTemp.toFixed(1) + '°' : '--';
+            gLbl.textContent = 'Состояние почвы (глубина 0–7 см)';
+            gVal.style.color = '#34d399';
+            gVal.textContent = '🌱 Температура ' + stStr + ' · Влага ~' + soilMoist + '%';
+          }
+          gBox.append(gLbl, gVal);
+          const nightCloud = (data.hourly.cloud_cover && data.hourly.cloud_cover.at(191) !== undefined) ? data.hourly.cloud_cover.at(191) : 50;
+          getMoonAndAstro(d.sunrise.at(7), d.sunset.at(7), nightCloud);
+          renderPressureAndFishing(data, hIdx);
+          renderForaging(data, hIdx);
+        }
+
+        const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        const nowMskHour = new Date().toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit' }) + ':00';
+        const box = document.getElementById('forecastBox');
+        box.innerHTML = '';
+
+        for (let i = 5; i < d.time.length; i++) {
+          const dayIso = d.time.at(i);
+          const dt = new Date(dayIso + 'T12:00:00');
+          const isPast = dayIso < todayStr, isToday = dayIso === todayStr;
+          let dayName = days.at(dt.getDay());
+          if (i === 5) dayName = 'Позавчера';
+          else if (i === 6) dayName = 'Вчера';
+          else if (isToday) dayName = 'Сегодня';
+          else if (i === 8) dayName = 'Завтра';
+          const dateStr = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+
+          const item = document.createElement('div'); item.className = 'fc-item';
+          const row = document.createElement('div'); row.className = 'fc-row';
+          if (isPast) row.style.opacity = '0.82';
+
+          const left = document.createElement('div'); left.className = 'fc-left';
+          const dEl = document.createElement('div'); dEl.className = 'fc-day'; dEl.textContent = dayName;
+          const sEl = document.createElement('div'); sEl.className = 'fc-sub';
+          sEl.textContent = dateStr + ((!isPast && hourlyByDay[dayIso]) ? ' ▾' : '');
+          left.append(dEl, sEl);
+
+          const icon = document.createElement('div'); icon.className = 'fc-icon';
+          const tMax = d.temperature_2m_max.at(i);
+          icon.textContent = wmoEmoji(d.weather_code.at(i), tMax);
+
+          const mid = document.createElement('div'); mid.className = 'fc-mid';
+          const tLine = document.createElement('div');
+          tLine.style.cssText = 'font-size:14px;font-weight:700;white-space:nowrap;';
+          tLine.textContent = 'Ночь ' + fmtRound(d.temperature_2m_min.at(i)) + '  День ' + fmtRound(tMax);
+          const wLine = document.createElement('div'); wLine.className = 'fc-wind';
+          wLine.textContent = windDirText(d.wind_direction_10m_dominant.at(i)) + ' ' + Math.round(d.wind_speed_10m_max.at(i)) + ' км/ч';
+          mid.append(tLine, wLine);
+
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:11px;margin-top:3px;white-space:nowrap;';
+          if (isPast) {
+            sub.style.color = '#38bdf8'; sub.style.fontWeight = '600'; sub.textContent = 'Архив погоды (факт)'; mid.append(sub);
+          } else if (confList.at(i - 7) !== undefined) {
+            const pct = confList.at(i - 7);
+            sub.style.color = pct >= 85 ? '#34d399' : (pct >= 70 ? '#facc15' : '#fb923c');
+            sub.style.fontWeight = '700'; sub.textContent = 'Точность: ' + pct + '%'; mid.append(sub);
+          }
+
+          let snow = d.snowfall_sum.at(i) || 0;
+          let rain = (d.rain_sum.at(i) || 0) + (d.showers_sum.at(i) || 0);
+          if (tMax <= 0) { if (snow < 0.2 && rain >= 0.2) snow = rain; rain = 0; }
+
+          const badges = document.createElement('div'); badges.className = 'fc-badges';
+          if (snow >= 0.2) { const b = document.createElement('span'); b.className = 'badge-snow'; b.textContent = snow.toFixed(1).replace('.', ',') + ' см'; badges.append(b); }
+          if (rain >= 0.2) { const b = document.createElement('span'); b.className = 'badge-rain'; b.textContent = rain.toFixed(1).replace('.', ',') + ' мм'; badges.append(b); }
+          if (!badges.children.length) { const b = document.createElement('span'); b.className = 'badge-none'; b.textContent = 'без осадков'; badges.append(b); }
+
+          row.append(left, icon, mid, badges);
+          item.append(row);
+
+          if (!isPast && hourlyByDay[dayIso]) {
+            const hrs = isToday ? hourlyByDay[dayIso].filter(h => h.time >= nowMskHour) : hourlyByDay[dayIso];
+            if (hrs.length) {
+              const strip = document.createElement('div'); strip.className = 'hourly-strip';
+              for (const hObj of hrs) {
+                const hc = document.createElement('div'); hc.className = 'hr-card';
+                const ht = document.createElement('div'); ht.className = 'hr-time'; ht.textContent = hObj.time;
+                const hi = document.createElement('div'); hi.className = 'hr-ico'; hi.textContent = wmoEmoji(hObj.code, hObj.t);
+                const hv = document.createElement('div'); hv.className = 'hr-t'; hv.textContent = fmtRound(hObj.t);
+                const hp = document.createElement('div'); hp.className = 'hr-p';
+                if (hObj.t <= 0 && hObj.snow >= 0.1) hp.textContent = hObj.snow.toFixed(1).replace('.', ',') + ' см';
+                else if (hObj.rain >= 0.1) hp.textContent = hObj.rain.toFixed(1).replace('.', ',') + ' мм';
+                hc.append(ht, hi, hv, hp);
+                strip.append(hc);
+              }
+              row.onclick = () => strip.classList.toggle('open');
+              item.append(strip);
+            }
+          }
+          box.append(item);
+        }
+      } catch (e) {
+        document.getElementById('forecastBox').textContent = 'Не удалось загрузить прогноз';
+      }
+    }
+
+    function renderPressureAndFishing(data, hIdx) {
+      if (!data || !data.hourly || !data.hourly.surface_pressure) return;
+      const pNow = Math.round((data.hourly.surface_pressure.at(hIdx) || 1000) * 0.750062);
+      const pPrev = Math.round((data.hourly.surface_pressure.at(Math.max(0, hIdx - 3)) || 1000) * 0.750062);
+      const diff = pNow - pPrev;
+      const isDanger = (pNow < 742 || pNow > 756);
+
+      let trendText = '→ Стабильное', trendColor = '#34d399';
+      if (diff >= 3) { trendText = '↗ Растёт (+' + diff + ' мм за 3 ч)'; trendColor = '#fb923c'; }
+      else if (diff <= -3) { trendText = '↘ Падает (' + diff + ' мм за 3 ч)'; trendColor = '#facc15'; }
+
+      let healthNote = 'В пределах нормы (742–756 мм) — комфортно для самочувствия.';
+      if (pNow > 756) healthNote = '⚠️ Повышенное давление (выше 756 мм) — возможны спазмы у гипертоников.';
+      else if (pNow < 742) healthNote = '⚠️ Пониженное давление (ниже 742 мм) — возможна слабость и сонливость.';
+      else if (Math.abs(diff) >= 3) healthNote = '⚠️ Резкий перепад за 3 часа — будьте внимательны к самочувствию.';
+
+      const pBox = document.getElementById('pressBox');
+      pBox.innerHTML = '';
+      const pTop = document.createElement('div');
+      pTop.style.cssText = 'display:flex;justify-content:space-between;align-items:center;';
+      const pLbl = document.createElement('div'); pLbl.className = 'env-lbl'; pLbl.textContent = 'Атмосферное давление';
+      const pTr = document.createElement('div'); pTr.style.cssText = 'font-size:13px;font-weight:700;color:' + trendColor + ';';
+      pTr.textContent = trendText;
+      pTop.append(pLbl, pTr);
+
+      const pVal = document.createElement('div'); pVal.className = 'env-val';
+      pVal.style.color = isDanger ? '#f87171' : '#f1f5f9';
+      pVal.textContent = '🧭 ' + pNow + ' мм рт. ст.';
+
+      const pSub = document.createElement('div');
+      pSub.style.cssText = 'font-size:12px;color:#cbd5e1;';
+      pSub.textContent = healthNote;
+      pBox.append(pTop, pVal, pSub);
+
+      const fBox = document.getElementById('fishBox');
+      fBox.innerHTML = '';
+      const m = new Date().getMonth() + 1;
+      const wind = data.daily.wind_speed_10m_max.at(7) || 0;
+      const snowCm = Math.round((data.hourly.snow_depth.at(hIdx) || 0) * 100);
+
+      let biteScore = 'Хороший клёв', biteColor = '#34d399';
+      if (Math.abs(diff) >= 4 || pNow < 738 || pNow > 760) {
+        biteScore = 'Слабый клёв (скачок давления)'; biteColor = '#fb923c';
+      } else if (wind >= 18) {
+        biteScore = 'Сложные условия (сильный ветер)'; biteColor = '#facc15';
+      }
+
+      let bestTime = '10:00 – 15:00 (светлое дневное окно)';
+      let species = 'Плотва, окунь, подлещик (со льда на мормышку или поплавок в лунке)';
+      let tactic = 'В ровную погоду и мягкую оттепель рыба активнее на глубине 2,5–4 м вдоль затопленного русла.';
+
+      if (m >= 4 && m <= 5 && snowCm === 0) {
+        bestTime = '11:00 – 18:00 (после прогрева воды)';
+        species = 'Плотва, уклейка, карась (поплавочная удочка у берега)';
+        tactic = 'Весной мирная рыба выходит на прогретые мелководные поливы (глубина 0,8–1,5 м), лучшая насадка — мотыль и опарыш.';
+      } else if (m >= 6 && m <= 8) {
+        bestTime = '04:30 – 08:30 и 18:30 – 21:30 (зорьки)';
+        species = 'Карась, карп, лещ (на поплавок), днём — уклейка и плотва';
+        tactic = 'В летнюю жару карп и карась кормятся только на утренней и вечерней зорьке у кромки камыша; на прибойном берегу клёв выше.';
+      } else if (m >= 9 && m <= 11 && snowCm === 0) {
+        bestTime = '10:30 – 16:00 (тёплая середина дня)';
+        species = 'Плотва, подлещик, карась (дальняя поплавочная проводка)';
+        tactic = 'По остывающей воде рыба скатывается ближе к русловым бровкам; кормить лучше точечно без перенасыщения.';
+      }
+
+      const fHead = document.createElement('div');
+      fHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;';
+      fHead.innerHTML = '<b style="color:#f1f5f9;font-size:14px;">🎣 Прогноз клёва:</b><span style="font-size:13px;font-weight:700;color:' + biteColor + ';">' + biteScore + '</span>';
+
+      const fTime = document.createElement('div'); fTime.className = 'bird-list';
+      fTime.innerHTML = '<b style="color:#38bdf8;">⏰ Лучшее время:</b> ' + bestTime;
+
+      const fSpec = document.createElement('div'); fSpec.className = 'bird-list';
+      fSpec.innerHTML = '<b style="color:#34d399;">🐟 Кого ловить:</b> ' + species;
+
+      const fNote = document.createElement('div'); fNote.className = 'astro-pill';
+      fNote.textContent = '💡 ' + tactic;
+
+      fBox.append(fHead, fTime, fSpec, fNote);
+    }
+    function renderForaging(data, hIdx) {
+      const box = document.getElementById('foragingBox');
+      if (!box || !data || !data.daily || !data.hourly) return;
+      box.innerHTML = '';
+
+      const m = new Date().getMonth() + 1;
+      const day = data.daily;
+      const hr = data.hourly;
+      const snowCm = Math.round((hr.snow_depth.at(hIdx) || 0) * 100);
+      const soilTemp = hr.soil_temperature_0_to_7cm.at(hIdx);
+      const soilMoist = Math.round((hr.soil_moisture_0_to_7cm.at(hIdx) || 0) * 100);
+
+      // Зимний и межсезонный режим (ноябрь - апрель или лежит снег)
+      if (m < 5 || m > 10 || snowCm >= 2 || (soilTemp !== undefined && soilTemp < 5)) {
+        const stInfo = snowCm >= 2
+          ? 'на участке сугробы ~' + snowCm + ' см'
+          : (soilTemp !== undefined ? 'почва сейчас ' + (soilTemp > 0 ? '+' : '') + soilTemp.toFixed(1) + '°' : 'почва ещё холодная');
+
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;';
+        head.innerHTML = '<b style="color:#f1f5f9;font-size:14px;">❄️ Ждём тепла и нового сезона</b><span style="font-size:12px;color:#94a3b8;">май — октябрь</span>';
+
+        const note = document.createElement('div');
+        note.className = 'bird-list';
+        note.textContent = 'Грибница отдыхает (' + stInfo + '). Первые маслята под соснами на участке обычно просыпаются в конце мая после устойчивого тепла.';
+
+        box.append(head, note);
+        return;
+      }
+
+      // Анализ погоды за прошедшие 7 дней (индекс 0..6 — архив, 7 — сегодня)
+      let pastRain7d = 0, maxT7d = -50, minT7d = 50;
+      for (let i = 0; i < 7; i++) {
+        pastRain7d += (day.rain_sum.at(i) || 0) + (day.showers_sum.at(i) || 0);
+        if ((day.temperature_2m_max.at(i) || -50) > maxT7d) maxT7d = day.temperature_2m_max.at(i);
+        if ((day.temperature_2m_min.at(i) || 50) < minT7d) minT7d = day.temperature_2m_min.at(i);
+      }
+      const tempDrop = maxT7d - minT7d;
+      const tMinToday = day.temperature_2m_min.at(7) || 10;
+
+      let statusText = 'Умеренные шансы', statusColor = '#facc15', adviceText = '';
+      if (tMinToday <= -1) {
+        statusText = 'Сезон на паузе (заморозки)'; statusColor = '#94a3b8';
+        adviceText = 'Ночные заморозки притормозили рост — в лесу сейчас можно встретить только самые стойкие поздние грибы.';
+      } else if (pastRain7d >= 12 && soilMoist >= 22 && tempDrop >= 6) {
+        statusText = '🧺 Самое время с корзиной!'; statusColor = '#34d399';
+        adviceText = 'За неделю прошли хорошие дожди (~' + Math.round(pastRain7d) + ' мм) и был освежающий перепад температур — отличные условия для выхода грибов.';
+      } else if (pastRain7d >= 10 && soilMoist >= 20) {
+        statusText = '⏳ Грибница просыпается'; statusColor = '#38bdf8';
+        adviceText = 'Влаги в почве достаточно (~' + soilMoist + '%) — после дождей и прохлады грибы обычно массово появляются через 5–10 дней.';
+      } else if (soilMoist < 18 || pastRain7d < 5) {
+        statusText = '☀️ В лесу суховато'; statusColor = '#fb923c';
+        adviceText = 'Осадков за неделю мало (~' + Math.round(pastRain7d) + ' мм) — грибница ждёт хорошего дождя и ночной прохлады; проверять стоит только низины и тень.';
+      } else {
+        statusText = '🌿 Можно прогуляться по опушкам'; statusColor = '#a3e635';
+        adviceText = 'Почва умеренно влажная (~' + soilMoist + '%) — массового вала нет, но на проверенных местах и под соснами на участке улов возможен.';
+      }
+
+      // Подбор видов по месяцам для нашего биотопа
+      let plotMushrooms = '';
+      let forestItems = '';
+      if (m === 5) {
+        plotMushrooms = 'К концу месяца под молодыми соснами появляются первые <b>летние (зернистые) маслята</b> — у них нет плёночного кольца на ножке.';
+        forestItems = 'На прогретых опушках и вырубках встречаются весенние строчки и сморчки.';
+      } else if (m === 6) {
+        plotMushrooms = '<b>Летний (зернистый) маслёнок</b> под соснами (без плёнки под шляпкой) — идёт волнами после гроз.';
+        forestItems = 'На солнечных опушках поспевает <b>лесная земляника</b>; в берёзовых рощах появляются первые колосовики (подберёзовики) и лисички.';
+      } else if (m === 7) {
+        plotMushrooms = '<b>Летний маслёнок</b> (при достаточной влаге) — любит светлые места вокруг сосен и травянистые края.';
+        forestItems = 'В лесу и на вырубках идёт <b>лесная малина</b> и остатки земляники; из грибов — <b>лисички</b>, подосиновики и первые белые.';
+      } else if (m === 8) {
+        plotMushrooms = 'Смена поколений под соснами: летний маслёнок сменяется <b>осенним (настоящим)</b> — с характерным плёночным кольцом на ножке.';
+        forestItems = 'Сезон <b>белых, подосиновиков, подберёзовиков и лисичек</b>; в лесу дозревает малина и брусника.';
+      } else {
+        plotMushrooms = '<b>Осенний (настоящий) маслёнок</b> с тёмной шляпкой и плёнкой-кольцом — самый крепкий и чистый, растёт до заморозков.';
+        forestItems = 'Главный грибной сезон района: <b>белые, подосиновики, осенние опята</b> на пнях и валежнике, рыжики и польские.';
+      }
+
+      const fHead = document.createElement('div');
+      fHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;';
+      fHead.innerHTML = '<b style="color:#f1f5f9;font-size:14px;">🍄 Обстановка:</b><span style="font-size:13px;font-weight:700;color:' + statusColor + ';">' + statusText + '</span>';
+
+      const fPlot = document.createElement('div');
+      fPlot.className = 'bird-list';
+      fPlot.innerHTML = '<b style="color:#34d399;">🌲 На участке:</b> ' + plotMushrooms;
+
+      const fForest = document.createElement('div');
+      fForest.className = 'bird-list';
+      fForest.innerHTML = '<b style="color:#38bdf8;">🌳 В лесу рядом:</b> ' + forestItems;
+
+      const fNote = document.createElement('div');
+      fNote.className = 'astro-pill';
+      fNote.textContent = '💡 ' + adviceText;
+
+      box.append(fHead, fPlot, fForest, fNote);
+    }
+
+    async function loadBirds() {
+      const m = new Date().getMonth() + 1;
+      const host = 'api' + '.' + 'inaturalist.org';
+      const url = 'https://' + host + '/v1/observations/species_counts?lat=55.145692&lng=38.504903&radius=15&iconic_taxa=Aves&month=' + m + '&locale=ru&per_page=15';
+      const box = document.getElementById('birdsBox');
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const list = (data.results || []).filter(r => r.taxon && r.taxon.preferred_common_name && r.taxon.default_photo);
+        if (!list.length) { box.textContent = 'Сегодня птицы прячутся в лесу'; return; }
+
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+        const mskNowMs = Date.now() + 3 * 3600000;
+        const daySeed = Math.floor(mskNowMs / 86400000);
+        const mondayZeroMs = 4 * 86400000;
+        const weekSeed = Math.floor((mskNowMs - mondayZeroMs) / (86400000 * 7));
+
+        const birdOfWeek = list.at(weekSeed % Math.min(list.length, 5));
+        const dayPool = list.length > 1 ? list.filter(b => b.taxon.id !== birdOfWeek.taxon.id) : list;
+        const birdOfDay = dayPool.at(daySeed % dayPool.length);
+
+        const featuredNames = new Array(cap(birdOfDay.taxon.preferred_common_name), cap(birdOfWeek.taxon.preferred_common_name));
+        const others = list.slice(0, 8).map(r => cap(r.taxon.preferred_common_name)).filter(n => !featuredNames.includes(n));
+
+        const makeCard = (bird, tagText, tagColor, descText) => {
+          const card = document.createElement('div'); card.className = 'bird-feat';
+          const img = document.createElement('img'); img.className = 'bird-img'; img.src = bird.taxon.default_photo.medium_url;
+          const info = document.createElement('div');
+          const tag = document.createElement('div'); tag.className = 'bird-tag'; tag.style.color = tagColor; tag.textContent = tagText;
+          const name = document.createElement('div'); name.className = 'bird-name'; name.textContent = cap(bird.taxon.preferred_common_name);
+          const desc = document.createElement('div'); desc.className = 'bird-desc'; desc.textContent = descText;
+          info.append(tag, name, desc); card.append(img, info);
+          return card;
+        };
+
+        box.innerHTML = '';
+        const dayDesc = birdOfDay.count <= 2 ? 'Редкий гость нашего прибрежного биотопа' : 'Постоянный житель наших лесов и берегов';
+        box.append(
+          makeCard(birdOfDay, '🐦 Птица дня в КП', '#38bdf8', dayDesc),
+          makeCard(birdOfWeek, '🏆 Птица недели', '#fbbf24', 'Частый обитатель нашего биотопа в этом сезоне')
+        );
+
+        if (others.length) {
+          const more = document.createElement('div'); more.className = 'bird-list';
+          more.textContent = 'Кого ещё можно увидеть и услышать: ' + others.join(', ');
+          box.append(more);
+        }
+      } catch (e) {
+        box.textContent = 'Не удалось загрузить данные iNaturalist';
+      }
+    }
+
+    function renderGardenTips(weatherData, pastAvgLight7d = 0) {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const key = m + '-' + (d <= 15 ? 1 : 2);
+      const box = document.getElementById('gardenBox');
+      box.innerHTML = '';
+
+      const addTip = (icon, title, text, isAlert) => {
+        const div = document.createElement('div');
+        if (isAlert) { div.className = 'astro-pill'; div.style.borderColor = '#334155'; }
+        else { div.className = 'bird-list'; }
+        const b = document.createElement('b');
+        b.style.color = isAlert ? '#38bdf8' : '#34d399';
+        b.textContent = icon + ' ' + title + ': ';
+        div.append(b, document.createTextNode(text));
+        box.append(div);
+      };
+
+      if (weatherData && weatherData.daily && weatherData.hourly) {
+        const day = weatherData.daily;
+        const hr = weatherData.hourly;
+        let pastSnow7d = 0, pastRain7d = 0, pastMaxT7d = -50;
+        for (let p = 0; p < 7; p++) {
+          pastSnow7d += (day.snowfall_sum.at(p) || 0);
+          pastRain7d += (day.rain_sum.at(p) || 0) + (day.showers_sum.at(p) || 0);
+          if ((day.temperature_2m_max.at(p) || -50) > pastMaxT7d) pastMaxT7d = day.temperature_2m_max.at(p);
+        }
+        const tMin3d = Math.min(day.temperature_2m_min.at(7), day.temperature_2m_min.at(8), day.temperature_2m_min.at(9));
+        const tMaxToday = day.temperature_2m_max.at(7);
+        const windToday = day.wind_speed_10m_max.at(7) || 0;
+        const rain24h = (day.rain_sum.at(7) || 0) + (day.showers_sum.at(7) || 0);
+        const rain3d = rain24h + (day.rain_sum.at(8) || 0) + (day.rain_sum.at(9) || 0);
+        const snow3d = (day.snowfall_sum.at(7) || 0) + (day.snowfall_sum.at(8) || 0) + (day.snowfall_sum.at(9) || 0);
+        const snowCm = Math.round((hr.snow_depth.at(168) || 0) * 100);
+        const soilMoist = Math.round((hr.soil_moisture_0_to_7cm.at(168) || 0) * 100);
+        const soilTemp = hr.soil_temperature_0_to_7cm.at(168);
+        const curHum = allData.length ? allData.at(-1).hum : 70;
+
+        if (m === 12 || m <= 2 || snowCm >= 3) {
+          if (pastSnow7d >= 4 || snow3d >= 3) {
+            addTip('🌨️', 'Снежная неделя (~' + Math.round(pastSnow7d + snow3d) + ' см)', 'по приезде проверьте крышу теплицы и аккуратно снизу вверх отряхните налипший рыхлый снег с туй и можжевельников.', true);
+          } else if (snowCm >= 15 && (pastMaxT7d >= 0.5 || tMaxToday >= 0.5)) {
+            addTip('💧', 'Оттепель при сугробах ~' + snowCm + ' см', 'тяжёлый слежавшийся снег опасен для хвойных — проверьте кроны туй и утопчите снег вокруг стволов яблонь от мышей.', true);
+          }
+          if (tMin3d <= -18 && snowCm < 15) {
+            addTip('🥶', 'Крепкий мороз до ' + Math.round(tMin3d) + '° при тонком снеге', 'подбросьте рыхлого снега с дорожек на грядки с озимым чесноком, земляникой и под кусты роз.', true);
+          }
+        }
+
+        if (m >= 3 && m <= 11) {
+          if (m >= 4 && m <= 10 && tMin3d <= 1) {
+            addTip('⚠️', 'Угроза заморозков до ' + Math.round(tMin3d) + '°', 'накройте всходы, цветущую землянику и теплолюбивые культуры спанбондом (60 г/м²) в 1–2 слоя.', true);
+          }
+          if (tMaxToday >= 5) {
+            if (windToday >= 16 || rain24h >= 0.5) {
+              addTip('🌬️', 'Опрыскивание лучше отложить', 'ветер до ' + Math.round(windToday) + ' км/ч или дождь смоют препарат; удобрения сейчас можно вносить только под корень.', true);
+            } else {
+              let prepHint = 'при +' + Math.round(tMaxToday) + '° уже работают биопрепараты (Фитоспорин-М, Триходерма, Битоксибациллин).';
+              if (tMaxToday < 10) prepHint = 'температура +' + Math.round(tMaxToday) + '° подходит для медьсодержащих препаратов (ХОМ, бордоская) до распускания почек.';
+              else if (tMaxToday < 15) prepHint = 'при +' + Math.round(tMaxToday) + '° эффективно работают биоинсектициды (Фитоверм, Лепидоцид) против тли и клеща.';
+              addTip('✅', 'Идеальная погода для обработки', 'тихо и без дождя — ' + prepHint, true);
+            }
+          }
+          if (m >= 3 && m <= 5 && soilTemp !== undefined) {
+            if (soilTemp >= 5 && soilTemp < 8) addTip('🌱', 'Почва прогрелась до +' + soilTemp.toFixed(1) + '°', 'можно сеять редис, морковь, укроп и горох; под чеснок и смородину вносим нитратный азот.', false);
+            else if (soilTemp >= 8 && soilTemp < 13) addTip('🥔', 'Почва +' + soilTemp.toFixed(1) + '° на глубине 7 см', 'оптимальная температура грунта для посадки картофеля и лука-севка.', false);
+            else if (soilTemp >= 14 && m === 5) addTip('🍅', 'Почва тёплая (+' + soilTemp.toFixed(1) + '°)', 'грунт готов к высадке рассады томатов, перцев и огурцов в теплицу и мульчированию.', false);
+          }
+                    if (m >= 4 && m <= 9) {
+            if (pastAvgLight7d >= 380 && pastRain7d < 8 && rain3d < 2) {
+              addTip('☀️', 'Солнечная и сухая неделя (свет ~' + pastAvgLight7d + ' Вт/м², дожди ~' + pastRain7d.toFixed(0) + ' мм)', 'растения активно испаряли влагу — по приезде нужен обильный полив теплицы и грядок (15–20 л/м²) и пополнение бочек.', true);
+            } else if (soilMoist < 20 || (pastRain7d < 5 && rain3d < 1)) {
+              addTip('💦', 'Дефицит влаги в почве (~' + soilMoist + '%)', 'осадков за неделю мало (~' + pastRain7d.toFixed(0) + ' мм) — нужен глубокий полив под корень и мульчирование.', false);
+            } else if (pastAvgLight7d > 0 && pastAvgLight7d < 180 && pastRain7d >= 15) {
+              addTip('☁️', 'Пасмурная и влажная неделя (свет ~' + pastAvgLight7d + ' Вт/м², дожди ~' + pastRain7d.toFixed(0) + ' мм)', 'в открытом грунте полив не требуется; в теплице сократите полив и усильте проветривание от серой гнили.', false);
+            }
+          }
+          if (m >= 6 && m <= 8 && curHum >= 82 && day.temperature_2m_min.at(7) >= 12 && (pastRain7d >= 10 || rain3d >= 2)) {
+            addTip('🍄', 'Высокий риск фитофторы (влажность ' + curHum + '%)', 'после дождей и тёплых ночей проветрите теплицу на сквозняк и обработайте томаты сенной палочкой.', true);
+          }
+        }
+      }
+
+      const seasonal = {
+        '1-1': ['Кормушки для птиц: поддерживаем запас нежареных семечек — синицы и дятлы за весну очистят сад от вредителей.'],
+        '1-2': ['Подготовка к сезону: проверяем всхожесть семян и закупаем свежие биопрепараты (Триходерма, Фитоспорин, Лепидоцид).'],
+        '2-1': ['Защита хвойных от солнца: притеняем молодые туи и ели Коника сеткой или мешковиной от февральских солнечных ожогов.'],
+        '2-2': ['Рассада: сеем сладкий перец, баклажаны и корневой сельдерей; обновляем побелку штамбов от морозобоин.'],
+        '3-1': ['Обрезка сада: при температуре выше -5°C вырезаем сухие, трущиеся и растущие внутрь кроны ветви яблонь и груш.'],
+        '3-2': ['Зарядка теплицы: набрасываем снег на грядки в теплице и проливаем почву раствором Триходермы.'],
+        '4-1': ['Проветривание укрытий: открываем торцы тоннелей у роз, чтобы кусты не выпрели под весенним солнцем.'],
+        '4-2': ['Санитарная чистка: вычесываем газон от войлока и убираем старые листья с земляники.'],
+        '5-1': ['Защита ягодников: мульчируем приствольные круги смородины и крыжовника компостом или скошенной травой.'],
+        '5-2': ['Подвязка и пасынкование: устанавливаем опоры для высокорослых томатов и огурцов.'],
+        '6-1': ['Формировка: у индетерминантных томатов оставляем 1–2 стебля, пасынки выламываем раз в неделю.'],
+        '6-2': ['Подкормка в фазе роста: даём настой сброженной травы (1:10) или комплексное удобрение NPK 18:18:18.'],
+        '7-1': ['Смена питания на калий: в начале налива плодов даём сульфат калия (20 г/10 л) для сладости; после сбора малины вырезаем старые побеги.'],
+        '7-2': ['Сидераты: на освободившиеся грядки после чеснока и раннего картофеля сеем белую горчицу или фацелию.'],
+        '8-1': ['Уборка чеснока и чеканка: выкапываем озимый чеснок при полегании пера; прищипываем макушки томатов.'],
+        '8-2': ['Новая земляника: лучшее время для посадки розеток клубники, чтобы они успели заложить цветочные почки.'],
+        '9-1': ['Осенняя заправка: вносим суперфосфат (35 г/м²) и сульфат калия (20 г/м²) под деревья и кусты (азот исключаем!).'],
+        '9-2': ['Посадка озимого чеснока: высаживаем крупные зубки на глубину 6–8 см за 3–4 недели до морозов.'],
+        '10-1': ['Влагозарядковый полив: обильно проливаем плодовые деревья (50–80 л) и хвойные (20–30 л) перед промерзанием почвы.'],
+        '10-2': ['Обрезка ремонтантной малины: скашиваем побеги под корень после заморозков и белим штамбы деревьев.'],
+        '11-1': ['Укрытие роз и слив воды: при устойчивых -5°C укрываем розы спанбондом (60 г/м²), сливаем летний водопровод и бочки.'],
+        '11-2': ['Защита от зайцев и снега: оборачиваем стволы молодых яблонь сеткой, ставим подпорки внутри теплицы.'],
+        '12-1': ['Ревизия инвентаря: затачиваем и смазываем секаторы и сучкорезы перед зимним хранением.'],
+        '12-2': ['Планирование сезона: записываем удачные сорта года и подбираем семена к весне.']
+      };
+
+      const bgTips = seasonal[key] || new Array();
+      for (const t of bgTips) {
+        const parts = t.split(': ');
+        addTip('🌿', parts.at(0), parts.slice(1).join(': '), false);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
