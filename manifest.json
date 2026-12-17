@@ -1,0 +1,22 @@
+{
+  "name": "КП Прибрежный парк",
+  "short_name": "Прибрежный парк",
+  "description": "Погода, датчик 220В, рыбалка и природа КП Прибрежный парк",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#1E3A5F",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
